@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050C17">
+  <meta name="description" content="NanoSentinel (2038) — jumeau numérique d'un porteur. Musée des Réussites de l'Humanité 2006–2046, Salle Santé. Simulation, aucun diagnostic médical réel.">
+  <title>NanoSentinel (2038) · Salle Santé · Musée 2046</title>
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <!-- Carte : Leaflet (sans clé). Hors connexion, la page Carte affiche la liste des zones. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <defs>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20z"/><path d="M5 12h3l1.5-2.5 2.5 5 1.5-2.5H19"/></symbol>
+    <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M10 4a2 2 0 1 1 4 0v10.2a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></symbol>
+    <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21c-4 0-6.5-2.7-6.5-6.2 0-3.6 3-5.6 3.8-9.3 2.4 1.6 3.4 3.5 3.2 5.7 1-.6 1.8-1.7 2-3 2 1.8 4 4 4 6.6C18.5 18.3 16 21 12 21z"/></symbol>
+    <symbol id="i-cell" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12.5" cy="11.5" r="3"/><circle cx="7.5" cy="15.5" r=".8"/><circle cx="17" cy="16" r=".8"/><circle cx="8" cy="8" r=".8"/></symbol>
+    <symbol id="i-virus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2.5v4.5M12 17v4.5M2.5 12H7M17 12h4.5M5.3 5.3l3.2 3.2M15.5 15.5l3.2 3.2M5.3 18.7l3.2-3.2M15.5 8.5l3.2-3.2"/></symbol>
+    <symbol id="i-dna" viewBox="0 0 24 24"><path d="M7 3c0 6 10 6 10 12s-10 3-10 6M17 3c0 6-10 6-10 12M17 21c0-2-1.3-3.2-3-4"/><path d="M8.5 6.5h7M8.5 17.5h7M10 12h4"/></symbol>
+    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 10 6 10 9s-10 4-10 9M17 3c0 5-10 6-10 9s10 4 10 9"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 9.5v4.5M12 17v.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="i-check2" viewBox="0 0 24 24"><path d="m1.5 12.5 5 5 10-11M11 17l1 .5 10-11"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-steth" viewBox="0 0 24 24"><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4M12 7v5l3 2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2c3 .3 5.5 2.3 5.5 5.3"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 8h8v13M2 21h20M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#page-content" id="skip">Aller au contenu</a>
+
+<div class="layout">
+  <!-- Navigation -->
+  <aside class="side" aria-label="Navigation principale">
+    <div class="brand"><img src="assets/icons/logo.svg" alt="" width="34" height="34"><span>NanoSentinel <b>2046</b></span></div>
+    <nav>
+      <ul class="nav">
+        <li><a class="nav-a" href="#suivi" data-p="suivi"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg><span class="nl">Suivi en direct</span><span class="ns">Suivi</span><b class="nbadge" id="bd-suivi" hidden>!</b></a></li>
+        <li><a class="nav-a" href="#marqueurs" data-p="marqueurs"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span class="nl">Marqueurs</span><span class="ns">Marqueurs</span></a></li>
+        <li><a class="nav-a" href="#historique" data-p="historique"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span class="nl">Historique</span><span class="ns">Historique</span></a></li>
+        <li><a class="nav-a" href="#messages" data-p="messages"><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg><span class="nl">Messages</span><span class="ns">Messages</span><b class="nbadge" id="bd-messages" hidden>0</b></a></li>
+        <li><a class="nav-a" href="#carte" data-p="carte"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span class="nl">Carte mondiale</span><span class="ns">Carte</span></a></li>
+        <li><a class="nav-a" href="#apropos" data-p="apropos"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span class="nl">À propos</span><span class="ns">À propos</span></a></li>
+      </ul>
+    </nav>
+    <p class="side-foot"><span class="conn-dot" aria-hidden="true"></span>Porteur #A-4471 · NS-4471</p>
+  </aside>
+
+  <div class="main-col">
+    <!-- En-tête commun à toutes les pages -->
+    <div class="sticky">
+      <header class="topbar">
+        <div class="tb-left">
+          <nav class="crumbs" aria-label="Fil d’Ariane">
+            <ol><li>Musée 2046</li><li>Salle Santé</li><li aria-current="page">NanoSentinel (2038)</li></ol>
+          </nav>
+          <span class="live"><span class="live-dot" aria-hidden="true"></span>EN DIRECT</span>
+          <span class="clock" title="Horloge simulée : 1 seconde = 1 jour"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span id="clock">04 déc. 2046</span><small>1 s = 1 jour</small></span>
+        </div>
+        <div class="tb-right">
+          <label class="sc-select" for="scenario"><span>Scénario :</span>
+            <select id="scenario">
+              <option value="tumeur" selected>Tumeur</option>
+              <option value="mutation">Mutation génétique</option>
+              <option value="age">Vieillissement accéléré</option>
+              <option value="infection">Infection virale</option>
+            </select>
+          </label>
+          <button id="btn-over" class="btn-danger" type="button" aria-label="Simuler un dépassement pour le scénario choisi"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>Simuler un dépassement</button>
+          <button id="btn-normal" class="btn-outline" type="button" aria-label="Revenir à la normale : tout remettre à zéro"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Revenir à la normale</button>
+        </div>
+      </header>
+      <div id="banner" class="banner" hidden>
+        <span class="b-ic" aria-hidden="true"></span>
+        <p class="b-msg"><strong id="b-title"></strong> <span id="b-text"></span></p>
+      </div>
+    </div>
+
+    <main id="page-content" class="wrap" tabindex="-1">
+
+      <!-- ===================== 1. SUIVI EN DIRECT ===================== -->
+      <section id="p-suivi" class="page" aria-labelledby="h-suivi">
+        <h1 id="h-suivi" class="page-h">Suivi en direct <span class="muted">· porteur #A-4471</span></h1>
+        <section class="card id-strip" aria-label="Carte d’identité (résumé)">
+          <dl>
+            <div><dt>Nom</dt><dd>NanoSentinel</dd></div>
+            <div><dt>Ce qu’il mesure</dt><dd>Marqueurs précoces de 4 risques + signes vitaux</dd></div>
+            <div><dt>Où il est installé</dt><dd>Dans le sang + bracelet au poignet</dd></div>
+            <div><dt>Pourquoi il est utile pour le musée</dt><dd>Détecter les maladies avant qu’elles ne commencent</dd></div>
+          </dl>
+          <a class="link" href="#apropos">Fiche complète ›</a>
+        </section>
+
+        <div class="hero">
+          <article class="card patient" aria-label="Porteur suivi">
+            <div class="avatar" aria-hidden="true">A4</div>
+            <div>
+              <p class="p-name">Porteur #A-4471</p>
+              <p class="p-sub">38 ans · <svg class="ic ic-s" aria-hidden="true"><use href="#i-pin"/></svg>Nouakchott</p>
+            </div>
+            <dl class="p-dev">
+              <div><dt>Capteur</dt><dd>NS-4471</dd></div>
+              <div><dt>État</dt><dd><span class="conn"><span class="conn-dot" aria-hidden="true"></span>Connecté</span></dd></div>
+              <div><dt>Dernière mesure</dt><dd>chaque seconde</dd></div>
+            </dl>
+          </article>
+
+          <div class="card risks">
+            <p id="global-state" class="global-state st-ok"><span class="gs-dot" aria-hidden="true"></span><span id="global-txt">État prédictif : tout est normal</span></p>
+            <div id="gauges" class="gauges"></div>
+            <p class="legend-th small"><span class="lg lg-ok">Normal &lt; 30</span><span class="lg lg-warn">Surveillance 30–60</span><span class="lg lg-crit">Alerte ≥ 60</span></p>
+          </div>
+
+          <figure class="card body-card">
+            <div id="body" class="body-box"></div>
+            <figcaption id="body-cap" class="small muted">Patrouille normale : les nanocapteurs circulent dans le sang.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ===================== 2. MARQUEURS ===================== -->
+      <section id="p-marqueurs" class="page" aria-labelledby="h-mk" hidden>
+        <div class="block-head">
+          <h1 id="h-mk" class="page-h">Marqueurs précoces</h1>
+          <p class="muted small">Ce que les nanocapteurs mesurent pour prédire chaque risque. Survolez <svg class="ic ic-s" aria-hidden="true"><use href="#i-info"/></svg> pour une explication.</p>
+        </div>
+        <div id="markers" class="markers"></div>
+        <div id="shared" class="shared"></div>
+        <div class="block-head">
+          <h2>Signes vitaux</h2>
+          <p class="muted small">Cycle jour/nuit accéléré (24 s), petits pics après les repas.</p>
+        </div>
+        <div id="vitals" class="vitals"></div>
+      </section>
+
+      <!-- ===================== 3. HISTORIQUE ===================== -->
+      <section id="p-historique" class="page" aria-labelledby="h-hist" hidden>
+        <div class="block-head">
+          <h1 id="h-hist" class="page-h">Historique des risques</h1>
+          <p class="muted small">12 derniers mois simulés · ligne rouge = seuil d’alerte 60.</p>
+        </div>
+        <div class="card">
+          <div id="hist-legend" class="hist-legend"></div>
+          <div class="hist-box"><canvas id="hist" role="img" aria-label="Évolution des 4 risques sur les 12 derniers mois simulés, avec le seuil d’alerte à 60."></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Événements passés</h2>
+          <ul id="events" class="events"></ul>
+        </div>
+      </section>
+
+      <!-- ===================== 4. MESSAGES ===================== -->
+      <section id="p-messages" class="page" aria-labelledby="h-msg" hidden>
+        <div class="block-head">
+          <h1 id="h-msg" class="page-h">Messages</h1>
+          <p class="muted small">Messagerie médicale sécurisée : ce que NanoSentinel envoie automatiquement, à qui, et quand.</p>
+        </div>
+        <div class="msg-grid">
+          <div class="card conv-card">
+            <h2 class="sr-only">Conversations</h2>
+            <ul id="convs" class="convs"></ul>
+          </div>
+          <div class="card chat" aria-labelledby="chat-name">
+            <div class="chat-head" id="chat-head"></div>
+            <div id="chat" class="chat-body" role="log" aria-live="polite" aria-relevant="additions"></div>
+            <p class="privacy"><svg class="ic ic-s" aria-hidden="true"><use href="#i-lock"/></svg>Messagerie chiffrée · données de santé partagées uniquement avec votre accord.</p>
+          </div>
+          <div class="msg-side">
+            <div class="card">
+              <h2>Journal des actions</h2>
+              <ol id="log" class="log" aria-label="Journal des actions automatiques"></ol>
+            </div>
+            <article id="doctor" class="card doctor"></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 5. CARTE MONDIALE ===================== -->
+      <section id="p-carte" class="page" aria-labelledby="h-map" hidden>
+        <div class="block-head">
+          <h1 id="h-map" class="page-h">Carte mondiale</h1>
+          <p class="muted small">Chaque porteur envoie seulement des données anonymisées : les autorités voient des zones et des chiffres, jamais une identité.</p>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><span class="kpi-l">Porteurs protégés</span><strong class="kpi-v">8,1 milliards</strong></div>
+          <div class="kpi"><span class="kpi-l">Alertes précoces aujourd’hui</span><strong class="kpi-v" id="kpi-alerts">1 284</strong></div>
+          <div class="kpi"><span class="kpi-l">Vies sauvées <small>(estimation simulée)</small></span><strong class="kpi-v">3,2 millions / an</strong></div>
+        </div>
+        <div class="map-grid">
+          <div class="card map-card">
+            <div id="map" class="map" role="region" aria-label="Carte du monde : 6 zones surveillées"></div>
+            <p class="map-legend small"><span class="lg lg-ok">Normal</span><span class="lg lg-warn">Signal précoce transmis</span><span class="lg lg-me">Vous (#A-4471)</span></p>
+          </div>
+          <div class="card">
+            <h2>Zones</h2>
+            <ul id="zones" class="zones"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 6. À PROPOS ===================== -->
+      <section id="p-apropos" class="page" aria-labelledby="h-about" hidden>
+        <div class="about-hero">
+          <nav class="crumbs" aria-label="Fil d’Ariane du musée">
+            <ol><li>Musée des Réussites 2046</li><li>Salle Santé</li><li aria-current="page">NanoSentinel (2038)</li></ol>
+          </nav>
+          <h1 id="h-about" class="about-title">NanoSentinel</h1>
+          <ul class="story">
+            <li>Dès la naissance, des nanocapteurs circulent dans le sang.</li>
+            <li>Ils prédisent 4 risques avant qu’ils ne deviennent une maladie.</li>
+            <li>En 2046, le cancer est considéré comme éradiqué.</li>
+          </ul>
+        </div>
+
+        <div class="two">
+          <article class="card id-card" aria-labelledby="id-h">
+            <h2 id="id-h"><svg class="ic" aria-hidden="true"><use href="#i-chip"/></svg>Carte d’identité</h2>
+            <dl class="id-fields">
+              <div><dt>Nom</dt><dd>NanoSentinel</dd></div>
+              <div><dt>Ce qu’il mesure</dt><dd>Marqueurs précoces des tumeurs, des mutations génétiques, du vieillissement et des infections + signes vitaux.</dd></div>
+              <div><dt>Où il est installé</dt><dd>Dans le sang (nanocapteurs) + bracelet-passerelle au poignet.</dd></div>
+              <div><dt>Pourquoi il est utile pour le musée</dt><dd>Une réussite de l’humanité : détecter les maladies avant qu’elles ne commencent.</dd></div>
+            </dl>
+            <p class="impact">En 2046, NanoSentinel protège 8 milliards de personnes. Chaque alerte précoce est une vie sauvée.</p>
+          </article>
+
+          <article class="card how" aria-labelledby="how-h">
+            <h2 id="how-h"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>Comment ça marche ?</h2>
+            <ol>
+              <li>Des nanocapteurs suivent dans le sang les marqueurs de 4 risques : tumeur, mutations, vieillissement, infection.</li>
+              <li>Chaque risque (0–100) combine ses marqueurs ; tout évolue chaque seconde (1 s = 1 jour simulé).</li>
+              <li>Seuils : 30 = surveillance (message au porteur) · 60 = alerte (médecin contacté).</li>
+              <li>Choisissez un scénario puis « Simuler un dépassement » ; « Revenir à la normale » remet tout à zéro.</li>
+            </ol>
+            <details id="tech" class="tech">
+              <summary>Détails techniques</summary>
+              <dl id="tech-kv" class="kv"></dl>
+              <p class="tech-l">Dernier paquet reçu (brut)</p>
+              <pre id="tech-json" class="json"></pre>
+            </details>
+          </article>
+        </div>
+
+        <section class="card compare" aria-labelledby="cmp-h">
+          <h2 id="cmp-h">Et si NanoSentinel avait existé en 2020 ?</h2>
+          <div class="cmp-grid">
+            <div class="cmp cmp-old">
+              <h3>2020 — sans NanoSentinel</h3>
+              <ul>
+                <li>Un nouveau virus est découvert après des semaines de propagation.</li>
+                <li>Beaucoup de cancers sont découverts tard.</li>
+                <li>Le vieillissement se constate, il ne se prévient pas.</li>
+              </ul>
+            </div>
+            <div class="cmp cmp-new">
+              <h3>2038 — avec NanoSentinel</h3>
+              <ul>
+                <li>Le virus est détecté dès le premier patient, en quelques heures.</li>
+                <li>La tumeur est détectée 8 mois avant les symptômes.</li>
+                <li>Les mutations sont réparées avant de devenir une maladie.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <footer class="foot">
+          <p>Vous avez vu cette réussite en 2046. Ce jumeau numérique la reconstitue avant que vos souvenirs ne s’effacent.</p>
+          <p class="small muted">Simulation — aucun diagnostic médical réel.</p>
+        </footer>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/body.js"></script>
+<script src="js/messages.js"></script>
+<script src="js/map.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
